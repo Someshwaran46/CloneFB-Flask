@@ -1,0 +1,186 @@
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CloneFB</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #f0f2f5;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.card {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  padding: 32px;
+  width: 360px;
+}
+h2 {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1877f2;
+  margin-bottom: 4px;
+  text-align: center;
+  letter-spacing: -0.5px;
+}
+.subtitle {
+  text-align: center;
+  color: #65676b;
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+.tabs {
+  display: flex;
+  border-bottom: 1px solid #e4e6ea;
+  margin-bottom: 20px;
+}
+.tab {
+  flex: 1;
+  padding: 10px;
+  text-align: center;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: #65676b;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+}
+.tab.active { color: #1877f2; border-bottom-color: #1877f2; }
+.form-group { margin-bottom: 12px; }
+input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #ccd0d5;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s;
+  color: #1c1e21;
+}
+input:focus { border-color: #1877f2; }
+input::placeholder { color: #bcc0c4; }
+.btn {
+  width: 100%;
+  padding: 11px;
+  background: #1877f2;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 4px;
+  transition: background 0.15s;
+}
+.btn:hover { background: #166fe5; }
+.btn:disabled { background: #a8c8fa; cursor: not-allowed; }
+.msg {
+  font-size: 13px;
+  padding: 9px 12px;
+  border-radius: 6px;
+  margin-top: 12px;
+  display: none;
+}
+.msg.error { background: #ffebe8; color: #c0392b; display: block; }
+.msg.success { background: #e7f3e8; color: #2d7a2d; display: block; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>CloneFB</h2>
+  <p class="subtitle">Connect with friends</p>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('signin')">Sign In</div>
+    <div class="tab" onclick="switchTab('signup')">Sign Up</div>
+  </div>
+
+  <!-- Sign In -->
+  <div id="signinForm">
+    <div class="form-group">
+      <input type="email" id="si_email" placeholder="Email address"/>
+    </div>
+    <div class="form-group">
+      <input type="password" id="si_password" placeholder="Password"/>
+    </div>
+    <button class="btn" onclick="signIn()">Sign In</button>
+    <div id="si_msg" class="msg"></div>
+  </div>
+
+  <!-- Sign Up -->
+  <div id="signupForm" style="display:none">
+    <div class="form-group">
+      <input type="text" id="su_name" placeholder="Full name"/>
+    </div>
+    <div class="form-group">
+      <input type="email" id="su_email" placeholder="Email address"/>
+    </div>
+    <div class="form-group">
+      <input type="password" id="su_password" placeholder="Password"/>
+    </div>
+    <div class="form-group">
+      <input type="password" id="su_confirm" placeholder="Confirm password"/>
+    </div>
+    <button class="btn" onclick="signUp()">Create Account</button>
+    <div id="su_msg" class="msg"></div>
+  </div>
+</div>
+
+<script>
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i)=> t.classList.toggle('active', (i===0&&tab==='signin')||(i===1&&tab==='signup')));
+  document.getElementById('signinForm').style.display = tab==='signin'?'block':'none';
+  document.getElementById('signupForm').style.display = tab==='signup'?'block':'none';
+}
+
+function showMsg(id, text, type) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = 'msg ' + type;
+}
+
+async function signIn() {
+  const email = document.getElementById('si_email').value.trim();
+  const password = document.getElementById('si_password').value;
+  if (!email || !password) return showMsg('si_msg','Fill in all fields','error');
+  const res = await fetch('/api/signin', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({email, password}), credentials:'same-origin'
+  });
+  const data = await res.json();
+  if (!res.ok) return showMsg('si_msg', data.error, 'error');
+  sessionStorage.setItem('token', data.token);
+  sessionStorage.setItem('name', data.name);
+  window.location.href = '/home';
+}
+
+async function signUp() {
+  const name = document.getElementById('su_name').value.trim();
+  const email = document.getElementById('su_email').value.trim();
+  const password = document.getElementById('su_password').value;
+  const confirm = document.getElementById('su_confirm').value;
+  if (!name || !email || !password) return showMsg('su_msg','Fill in all fields','error');
+  if (password !== confirm) return showMsg('su_msg','Passwords do not match','error');
+  const res = await fetch('/api/signup', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({name, email, password})
+  });
+  const data = await res.json();
+  if (!res.ok) return showMsg('su_msg', data.error, 'error');
+  showMsg('su_msg', data.message, 'success');
+  setTimeout(() => switchTab('signin'), 1500);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    if (document.getElementById('signinForm').style.display !== 'none') signIn();
+    else signUp();
+  }
+});
+</script>
+</body>
+</html>

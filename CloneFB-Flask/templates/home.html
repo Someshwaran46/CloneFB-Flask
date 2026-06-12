@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CloneFB — Home</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #f0f2f5;
+  color: #1c1e21;
+  min-height: 100vh;
+}
+
+/* ── NAV ── */
+nav {
+  background: #fff;
+  border-bottom: 1px solid #e4e6ea;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  position: sticky; top: 0; z-index: 100;
+}
+.nav-logo { font-size: 20px; font-weight: 800; color: #1877f2; letter-spacing: -0.5px; }
+.nav-tabs { display: flex; gap: 4px; }
+.nav-tab {
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: #65676b;
+  border: none; background: none;
+  transition: background 0.15s;
+}
+.nav-tab:hover { background: #f0f2f5; }
+.nav-tab.active { background: #e7f0fd; color: #1877f2; }
+.nav-right { display: flex; align-items: center; gap: 10px; }
+.user-greeting { font-size: 13px; font-weight: 600; color: #1c1e21; }
+.btn-sm {
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+}
+.btn-logout { background: #f0f2f5; color: #65676b; }
+.btn-logout:hover { background: #e4e6ea; }
+.btn-danger { background: #ffebe8; color: #c0392b; }
+.btn-danger:hover { background: #ffd5cf; }
+
+/* ── LAYOUT ── */
+.layout {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 20px 10px;
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+/* ── SIDEBAR ── */
+.sidebar { display: flex; flex-direction: column; gap: 12px; }
+.card {
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgb(63, 104, 239);
+  padding: 16px;
+}
+.card-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #65676b;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 12px;
+}
+.profile-name { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+.profile-email { font-size: 12px; color: #65676b; margin-bottom: 10px; word-break: break-all; }
+.stat-row { display: flex; gap: 16px; margin-top: 10px; }
+.stat { text-align: center; }
+.stat-val { font-size: 18px; font-weight: 700; color: #1877f2; }
+.stat-label { font-size: 11px; color: #65676b; }
+
+.friend-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f2f5;
+  font-size: 13px;
+}
+.friend-item:last-child { border-bottom: none; }
+.friend-name { font-weight: 600; }
+.friend-email { font-size: 11px; color: #65676b; }
+.btn-add {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  background: #e7f0fd;
+  color: #1877f2;
+  white-space: nowrap;
+}
+.btn-add:hover { background: #cce0ff; }
+
+/* ── FEED ── */
+.feed { display: flex; flex-direction: column; gap: 12px; }
+
+.post-box { display: flex; flex-direction: column; gap: 8px; }
+textarea {
+  width: 100%;
+  border: 1px solid #ccd0d5;
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: none;
+  outline: none;
+  color: #1c1e21;
+  transition: border-color 0.15s;
+}
+textarea:focus { border-color: #1877f2; }
+textarea::placeholder { color: #bcc0c4; }
+.post-actions { display: flex; justify-content: space-between; align-items: center; }
+.feed-tabs { display: flex; gap: 4px; }
+.feed-tab {
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  background: #f0f2f5;
+  color: #65676b;
+}
+.feed-tab.active { background: #1877f2; color: #fff; }
+.btn-post {
+  padding: 7px 18px;
+  border-radius: 6px;
+  background: #1877f2;
+  color: #fff;
+  border: none;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-post:hover { background: #166fe5; }
+
+/* Post card */
+.post {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  padding: 16px;
+}
+.post-header { margin-bottom: 10px; }
+.post-author { font-weight: 700; font-size: 14px; }
+.post-meta { font-size: 12px; color: #65676b; margin-top: 1px; }
+.post-content { font-size: 14px; line-height: 1.5; margin-bottom: 12px; white-space: pre-wrap; }
+.post-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #f0f2f5;
+}
+.btn-like {
+  display: flex; align-items: center; gap: 5px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: none;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  background: #f0f2f5;
+  color: #65676b;
+  transition: all 0.15s;
+}
+.btn-like.liked { background: #e7f0fd; color: #1877f2; }
+.btn-like:hover { background: #e4e6ea; }
+.btn-like.liked:hover { background: #cce0ff; }
+.like-count { font-size: 13px; color: #65676b; }
+
+.comments-section { margin-top: 12px; }
+.comment { padding: 6px 0; border-top: 1px solid #f0f2f5; font-size: 13px; }
+.comment:first-child { border-top: none; }
+.comment strong { font-weight: 700; margin-right: 4px; }
+.comment-input-row { display: flex; gap: 8px; margin-top: 10px; }
+.comment-input-row input {
+  flex: 1;
+  padding: 7px 10px;
+  border: 1px solid #ccd0d5;
+  border-radius: 20px;
+  font-size: 13px;
+  outline: none;
+}
+.comment-input-row input:focus { border-color: #1877f2; }
+.btn-comment {
+  padding: 7px 14px;
+  border-radius: 20px;
+  background: #1877f2;
+  color: #fff;
+  border: none;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.empty { text-align: center; color: #65676b; font-size: 14px; padding: 32px 0; }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: #1c1e21; color: #fff;
+  padding: 10px 20px; border-radius: 8px;
+  font-size: 13px; font-weight: 500;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.2s;
+  z-index: 999;
+}
+.toast.show { opacity: 1; }
+
+/* Modal */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 200;
+  align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: #fff;
+  border-radius: 8px;
+  padding: 24px;
+  width: 340px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.15);
+}
+.modal h3 { font-size: 16px; margin-bottom: 8px; }
+.modal p { font-size: 14px; color: #65676b; margin-bottom: 20px; }
+.modal-btns { display: flex; gap: 8px; justify-content: flex-end; }
+.btn-cancel { padding: 8px 16px; border-radius: 6px; background: #f0f2f5; border: none; font-size: 13px; font-weight: 600; cursor: pointer; }
+.btn-confirm-del { padding: 8px 16px; border-radius: 6px; background: #c0392b; color: #fff; border: none; font-size: 13px; font-weight: 600; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">CloneFB</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="setSection('feed')">Feed</button>
+    <button class="nav-tab" onclick="setSection('friends')">Friends</button>
+  </div>
+  <div class="nav-right">
+    <span class="user-greeting" id="navName"></span>
+    <button class="btn-sm btn-logout" onclick="logout()">Logout</button>
+    <button class="btn-sm btn-danger" onclick="openDeleteModal()">Delete Account</button>
+  </div>
+</nav>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <!-- Profile -->
+    <div class="card" id="profileCard">
+      <div class="card-title">Profile</div>
+      <div id="profileContent"><div style="color:#bcc0c4;font-size:13px">Loading…</div></div>
+    </div>
+    <!-- Friends list -->
+    <div class="card" id="friendsListCard">
+      <div class="card-title">My Friends</div>
+      <div id="friendsList"><div style="color:#bcc0c4;font-size:13px">Loading…</div></div>
+    </div>
+  </aside>
+
+  <!-- Main feed -->
+  <main class="feed">
+    <!-- Create post -->
+    <div class="card post-box">
+      <textarea id="postContent" rows="3" placeholder="What's on your mind?"></textarea>
+      <div class="post-actions">
+        <div class="feed-tabs">
+          <button class="feed-tab active" onclick="switchFeed('friends')">Friends' Posts</button>
+          <button class="feed-tab" onclick="switchFeed('mine')">My Posts</button>
+        </div>
+        <button class="btn-post" onclick="createPost()">Post</button>
+      </div>
+    </div>
+
+    <!-- Posts section -->
+    <div id="feedSection">Feed</div>
+    <!-- Suggestions section -->
+    <div id="friendsSection" style="display:none"></div>
+  </main>
+</div>
+
+<!-- Delete confirm modal -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal">
+    <h3>Delete Account</h3>
+    <p>This will permanently delete your account, posts, and all data. This cannot be undone.</p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+      <button class="btn-confirm-del" onclick="deleteAccount()">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const token = sessionStorage.getItem('token');
+if (!token) window.location.href = '/';
+
+let currentFeed = 'friends';
+let currentSection = 'feed';
+
+function authHeaders() {
+  return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function setSection(s) {
+  currentSection = s;
+  document.querySelectorAll('.nav-tab').forEach((t,i) => t.classList.toggle('active', (i===0&&s==='feed')||(i===1&&s==='friends')));
+  document.getElementById('feedSection').style.display   = s==='feed'    ? 'block' : 'none';
+  document.getElementById('friendsSection').style.display = s==='friends' ? 'block' : 'none';
+  if (s === 'friends') loadSuggestions();
+}
+
+function switchFeed(cat) {
+  currentFeed = cat;
+  document.querySelectorAll('.feed-tab').forEach((t,i) => t.classList.toggle('active', (i===0&&cat==='friends')||(i===1&&cat==='mine')));
+  loadFeed();
+}
+
+// ── Profile ────────────────────────────────────────────────────────────────────
+async function loadProfile() {
+  const res = await fetch('/api/profile', { headers: authHeaders(), credentials:'same-origin' });
+  if (!res.ok) return;
+  const u = await res.json();
+  document.getElementById('navName').textContent = u.name;
+  document.getElementById('profileContent').innerHTML = `
+    <div class="profile-name">${u.name}</div>
+    <div class="profile-email">${u.email_address}</div>
+    <div class="stat-row">
+      <div class="stat"><div class="stat-val">${u.posts}</div><div class="stat-label">Posts</div></div>
+      <div class="stat"><div class="stat-val">${u.friends}</div><div class="stat-label">Friends</div></div>
+    </div>
+  `;
+}
+
+// ── Friends list ───────────────────────────────────────────────────────────────
+async function loadFriendsList() {
+  const res = await fetch('/api/friends', { headers: authHeaders(), credentials:'same-origin' });
+  const friends = await res.json();
+  const el = document.getElementById('friendsList');
+  if (!friends.length) { el.innerHTML = '<div style="color:#bcc0c4;font-size:13px">No friends yet</div>'; return; }
+  el.innerHTML = friends.map(f => `
+    <div class="friend-item">
+      <div><div class="friend-name">${f.name}</div><div class="friend-email">${f.email_address}</div></div>
+    </div>
+  `).join('');
+}
+
+// ── Feed ───────────────────────────────────────────────────────────────────────
+async function loadFeed() {
+  document.getElementById('feedSection').innerHTML = '<div class="empty">Loading…</div>';
+  const res = await fetch(`/api/posts?cat=${currentFeed}`, { headers: authHeaders(), credentials:'same-origin' });
+  const posts = await res.json();
+  const el = document.getElementById('feedSection');
+  if (!posts.length) { el.innerHTML = '<div class="card empty">No posts yet.</div>'; return; }
+  el.innerHTML = posts.map(p => `
+    <div class="card post" id="post-${p.post_id}">
+      <div class="post-header">
+        <div class="post-author">${p.name}</div>
+        <div class="post-meta">${p.user_email} · ${p.created_at}</div>
+      </div>
+      <div class="post-content">${escHtml(p.post_content)}</div>
+      <div class="post-bar">
+        <button class="btn-like ${p.liked_by_me?'liked':''}" onclick="toggleLike(${p.post_id}, this)">
+          ${p.liked_by_me?'👍':'👍'} <span class="lc">${p.likes}</span>
+        </button>
+        <span class="like-count">${p.likes === 1 ? '1 like' : p.likes + ' likes'}</span>
+      </div>
+      <div class="comments-section">
+        ${p.comments.map(c=>`<div class="comment"><strong>${c.name}</strong>${escHtml(c.comment_text)}</div>`).join('')}
+        <div class="comment-input-row">
+          <input type="text" placeholder="Write a comment…" id="ci-${p.post_id}" onkeydown="if(event.key==='Enter')submitComment(${p.post_id})"/>
+          <button class="btn-comment" onclick="submitComment(${p.post_id})">Send</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function createPost() {
+  const content = document.getElementById('postContent').value.trim();
+  if (!content) return;
+  const res = await fetch('/api/posts', {
+    method:'POST', headers: authHeaders(), credentials:'same-origin',
+    body: JSON.stringify({content})
+  });
+  if (res.ok) {
+    document.getElementById('postContent').value = '';
+    showToast('Post created!');
+    loadProfile();
+    loadFeed();
+  }
+}
+
+async function toggleLike(postId, btn) {
+  const res = await fetch(`/api/like/${postId}`, { method:'POST', headers: authHeaders(), credentials:'same-origin' });
+  const data = await res.json();
+  if (!res.ok) return;
+  const liked = data.message === 'liked';
+  btn.classList.toggle('liked', liked);
+  const lc = btn.querySelector('.lc');
+  lc.textContent = parseInt(lc.textContent) + (liked ? 1 : -1);
+  const likeCount = btn.closest('.post-bar').querySelector('.like-count');
+  const count = parseInt(lc.textContent);
+  likeCount.textContent = count === 1 ? '1 like' : count + ' likes';
+}
+
+async function submitComment(postId) {
+  const input = document.getElementById(`ci-${postId}`);
+  const text = input.value.trim();
+  if (!text) return;
+  const res = await fetch(`/api/comment/${postId}`, {
+    method:'POST', headers: authHeaders(), credentials:'same-origin',
+    body: JSON.stringify({text})
+  });
+  if (res.ok) {
+    const name = sessionStorage.getItem('name') || 'You';
+    const section = document.querySelector(`#post-${postId} .comments-section`);
+    const row = section.querySelector('.comment-input-row');
+    const div = document.createElement('div');
+    div.className = 'comment';
+    div.innerHTML = `<strong>${name}</strong>${escHtml(text)}`;
+    section.insertBefore(div, row);
+    input.value = '';
+  }
+}
+
+// ── Suggestions ────────────────────────────────────────────────────────────────
+async function loadSuggestions() {
+  const res = await fetch('/api/friends/suggestions', { headers: authHeaders(), credentials:'same-origin' });
+  const users = await res.json();
+  const el = document.getElementById('friendsSection');
+  if (!users.length) { el.innerHTML = '<div class="card empty">No new suggestions.</div>'; return; }
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-title">People You May Know</div>
+      ${users.map(u => `
+        <div class="friend-item">
+          <div><div class="friend-name">${u.name}</div><div class="friend-email">${u.email_address}</div></div>
+          <button class="btn-add" onclick="addFriend('${u.email_address}', this)">+ Add</button>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+async function addFriend(email, btn) {
+  const res = await fetch('/api/friends/add', {
+    method:'POST', headers: authHeaders(), credentials:'same-origin',
+    body: JSON.stringify({friend_email: email})
+  });
+  if (res.ok) {
+    btn.textContent = 'Added ✓';
+    btn.disabled = true;
+    btn.style.background = '#e7f3e8';
+    btn.style.color = '#2d7a2d';
+    showToast('Friend added!');
+    loadProfile();
+    loadFriendsList();
+  }
+}
+
+// ── Auth ───────────────────────────────────────────────────────────────────────
+async function logout() {
+  await fetch('/api/logout', { method:'POST', credentials:'same-origin' });
+  sessionStorage.clear();
+  window.location.href = '/';
+}
+
+function openDeleteModal()  { document.getElementById('deleteModal').classList.add('open'); }
+function closeDeleteModal() { document.getElementById('deleteModal').classList.remove('open'); }
+
+async function deleteAccount() {
+  const res = await fetch('/api/delete_account', { method:'DELETE', headers: authHeaders(), credentials:'same-origin' });
+  if (res.ok) { sessionStorage.clear(); window.location.href = '/'; }
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────────
+loadProfile();
+loadFriendsList();
+loadFeed();
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# ── Database ──────────────────────────────────────────────────────────────────
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=clonefb
+DB_USER=postgres
+DB_PASSWORD=your_db_password
+
+# ── JWT ────────────────────────────────────────────────────────────────────────
+JWT_SECRET=change-this-to-a-long-random-secret-in-production
+JWT_EXPIRES_MIN=60
+
+# ── Flask ──────────────────────────────────────────────────────────────────────
+FLASK_ENV=development
+FLASK_DEBUG=1
